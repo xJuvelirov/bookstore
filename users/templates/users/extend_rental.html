@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Продление аренды{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="mb-4">Продление аренды</h4>
+                
+                <div class="mb-4">
+                    <p><strong>Книга:</strong> {{ rental.book.title }}</p>
+                    <p><strong>Автор:</strong> {{ rental.book.author }}</p>
+                    <p><strong>Текущая дата окончания:</strong> {{ rental.end_date|date:"d.m.Y" }}</p>
+                    <p><strong>Осталось:</strong> {{ rental.end_date|timeuntil }}</p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Выберите срок продления</label>
+                        <select name="extension_days" class="form-select" required>
+                            <option value="">Выберите...</option>
+                            <option value="14">На 2 недели</option>
+                            <option value="30">На месяц</option>
+                            <option value="90">На 3 месяца</option>
+                        </select>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-calendar-plus"></i> Продлить
+                        </button>
+                        <a href="{% url 'my_rentals' %}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

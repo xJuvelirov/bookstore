@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SynergyStore{% endblock %} | Книжный магазин</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --primary-dark: #5a4bd1;
+            --secondary: #00cec9;
+            --accent: #fd79a8;
+            --gradient-1: linear-gradient(135deg, #6c5ce7, #a855f7);
+            --gradient-2: linear-gradient(135deg, #00cec9, #00b894);
+            --gradient-3: linear-gradient(135deg, #fd79a8, #e84393);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.16);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #2d3436;
+            --text-muted: #636e72;
+            --border-color: rgba(0,0,0,0.05);
+            --nav-bg: rgba(255, 255, 255, 0.8);
+        }
+
+        [data-bs-theme="dark"] {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --text-color: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --border-color: rgba(255,255,255,0.08);
+            --nav-bg: rgba(22, 33, 62, 0.8);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .navbar {
+            background: var(--nav-bg) !important;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 0;
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled { box-shadow: var(--shadow-md); }
+
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .navbar-brand i {
+            font-size: 1.6rem;
+            margin-right: 8px;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: var(--text-color) !important;
+            padding: 8px 20px !important;
+            border-radius: 50px;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover { background: rgba(108, 92, 231, 0.1); transform: translateY(-1px); }
+
+        .nav-link.active {
+            background: var(--gradient-1);
+            color: white !important;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            color: var(--text-color);
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(108, 92, 231, 0.1);
+            border-color: var(--primary);
+            transform: rotate(30deg);
+            box-shadow: 0 0 20px rgba(108, 92, 231, 0.2);
+        }
+
+        .theme-toggle .bi-sun-fill,
+        .theme-toggle .bi-moon-fill {
+            position: absolute;
+            transition: opacity 0.3s ease, transform 0.5s ease;
+        }
+
+        [data-bs-theme="light"] .theme-toggle .bi-moon-fill { opacity: 1; transform: rotate(0deg); }
+        [data-bs-theme="light"] .theme-toggle .bi-sun-fill { opacity: 0; transform: rotate(90deg); }
+        [data-bs-theme="dark"] .theme-toggle .bi-moon-fill { opacity: 0; transform: rotate(-90deg); }
+        [data-bs-theme="dark"] .theme-toggle .bi-sun-fill { opacity: 1; transform: rotate(0deg); color: #ffd700; }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            transition: var(--transition);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 0; height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::after { width: 300px; height: 300px; }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(108, 92, 231, 0.4); }
+
+        .btn-success { background: var(--gradient-2); box-shadow: 0 4px 15px rgba(0, 206, 201, 0.3); }
+        .btn-warning { background: var(--gradient-3); color: white; box-shadow: 0 4px 15px rgba(253, 121, 168, 0.3); }
+
+        .btn-outline-primary { border: 2px solid var(--primary); color: var(--primary); background: transparent; }
+        .btn-outline-primary:hover { background: var(--gradient-1); color: white; border-color: transparent; }
+
+        .btn-admin {
+            background: var(--gradient-3);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(253, 121, 168, 0.3);
+        }
+        .btn-admin:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(253, 121, 168, 0.4); color: white; }
+
+        .btn-user-menu {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            color: var(--text-color);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-user-menu:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+
+        .card, .book-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            transition: var(--transition);
+        }
+        .book-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+
+        .text-muted { color: var(--text-muted) !important; }
+
+        .hero-section {
+            background: var(--gradient-1);
+            border-radius: 24px;
+            padding: 60px 40px;
+            margin-bottom: 40px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%; right: -20%;
+            width: 500px; height: 500px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            animation: heroFloat 8s ease-in-out infinite;
+        }
+        @keyframes heroFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, 30px) scale(1.1); }
+        }
+        .hero-section h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem; font-weight: 700; margin-bottom: 16px;
+        }
+        .hero-section p { font-size: 1.2rem; opacity: 0.95; max-width: 500px; }
+
+        .footer {
+            background: var(--card-bg);
+            color: var(--text-color);
+            padding: 60px 0 30px;
+            margin-top: 80px;
+            border-top: 1px solid var(--border-color);
+            position: relative;
+        }
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--gradient-1);
+        }
+        .footer h5 { font-weight: 700; margin-bottom: 20px; }
+        .footer a { color: var(--text-muted); text-decoration: none; transition: var(--transition); }
+        .footer a:hover { color: var(--primary); }
+
+        .form-control, .form-select {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 50px;
+            padding: 12px 20px;
+            transition: var(--transition);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+            outline: none;
+        }
+
+        .dropdown-menu {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            padding: 8px;
+        }
+        .dropdown-item {
+            color: var(--text-color);
+            padding: 10px 16px;
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+        .dropdown-item:hover { background: rgba(108, 92, 231, 0.1); }
+
+        .pagination .page-link {
+            border: none; margin: 0 4px;
+            border-radius: 50px; padding: 10px 16px;
+            font-weight: 500; color: var(--text-color);
+            transition: var(--transition);
+        }
+        .pagination .page-item.active .page-link {
+            background: var(--gradient-1); color: white;
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+        }
+
+        .alert {
+            border: none; border-radius: 16px;
+            padding: 16px 20px; box-shadow: var(--shadow-sm);
+        }
+
+        .table { color: var(--text-color); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        @media (max-width: 768px) {
+            .hero-section { padding: 40px 24px; border-radius: 16px; }
+            .hero-section h1 { font-size: 2rem; }
+            .navbar-brand { font-size: 1.4rem; }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg sticky-top" id="navbar">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'book_list' %}">
+                <i class="bi bi-book"></i>SynergyStore
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'book_list' %}active{% endif %}" 
+                           href="{% url 'book_list' %}">
+                            <i class="bi bi-grid"></i> Каталог
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'my_rentals' %}active{% endif %}" 
+                               href="{% url 'my_rentals' %}">
+                                <i class="bi bi-journal-check"></i> Аренды
+                                {% if active_rentals_count > 0 %}
+                                    <span class="badge bg-danger ms-1 rounded-pill">{{ active_rentals_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'my_purchases' %}active{% endif %}" 
+                               href="{% url 'my_purchases' %}">
+                                <i class="bi bi-bag-check"></i> Покупки
+                            </a>
+                        </li>
+                        {% if reminders_count > 0 %}
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" href="{% url 'profile' %}">
+                                <i class="bi bi-bell"></i>
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning">
+                                    {{ reminders_count }}
+                                </span>
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                
+                <ul class="navbar-nav ms-auto align-items-center">
+                    {% if user.is_authenticated %}
+                        {% if user.is_staff %}
+                            <li class="nav-item me-3">
+                                <a href="{% url 'admin_dashboard' %}" class="btn-admin">
+                                    <i class="bi bi-shield-check"></i> Управление
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="nav-item dropdown me-3">
+                            <a class="btn-user-menu dropdown-toggle" href="#" id="userDropdown" 
+                               role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i>
+                                {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end mt-2">
+                                <li><div class="dropdown-header">
+                                    <strong>{{ user.get_full_name|default:user.username }}</strong><br>
+                                    <small>{{ user.email }}</small>
+                                </div></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person"></i> Профиль</a></li>
+                                <li><a class="dropdown-item" href="{% url 'my_rentals' %}"><i class="bi bi-journal-check"></i> Аренды</a></li>
+                                <li><a class="dropdown-item" href="{% url 'my_purchases' %}"><i class="bi bi-bag-check"></i> Покупки</a></li>
+                                <li><a class="dropdown-item" href="{% url 'history' %}"><i class="bi bi-clock-history"></i> История</a></li>
+                                {% if user.is_staff %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'admin_dashboard' %}"><i class="bi bi-shield-check"></i> Админ-панель</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="{% url 'logout' %}" class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-box-arrow-right"></i> Выйти
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item me-2">
+                            <a href="{% url 'login' %}" class="btn btn-outline-primary">Войти</a>
+                        </li>
+                        <li class="nav-item me-3">
+                            <a href="{% url 'register' %}" class="btn btn-primary">Регистрация</a>
+                        </li>
+                    {% endif %}
+                    
+                    <li class="nav-item">
+                        <button class="theme-toggle" id="themeToggle" title="Переключить тему">
+                            <i class="bi bi-moon-fill"></i>
+                            <i class="bi bi-sun-fill"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="main-content py-4">
+        <div class="container">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h4 style="font-family: 'Playfair Display', serif;">
+                        <i class="bi bi-book"></i> SynergyStore
+                    </h4>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Навигация</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="{% url 'book_list' %}"><i class="bi bi-chevron-right small"></i> Каталог книг</a></li>
+                        {% if user.is_authenticated %}
+                        <li class="mb-2"><a href="{% url 'my_rentals' %}"><i class="bi bi-chevron-right small"></i> Мои аренды</a></li>
+                        <li class="mb-2"><a href="{% url 'my_purchases' %}"><i class="bi bi-chevron-right small"></i> Мои покупки</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Возможности</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2 text-muted"><i class="bi bi-check-circle text-success"></i> Покупка книг</li>
+                        <li class="mb-2 text-muted"><i class="bi bi-check-circle text-success"></i> Аренда книг</li>
+                        <li class="mb-2 text-muted"><i class="bi bi-check-circle text-success"></i> Удобный каталог</li>
+                        <li class="mb-2 text-muted"><i class="bi bi-check-circle text-success"></i> Фильтрация и поиск</li>
+                    </ul>
+                </div>
+            </div>
+            <hr style="border-color: var(--border-color);">
+            <div class="text-center">
+                <small class="text-muted">&copy; {% now "Y" %} SynergyStore. Все права защищены.</small>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) html.setAttribute('data-bs-theme', savedTheme);
+        
+        themeToggle.addEventListener('click', () => {
+            const newTheme = html.getAttribute('data-bs-theme') === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+        
+        window.addEventListener('scroll', () => {
+            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+        });
+        
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                bootstrap.Alert.getOrCreateInstance(alert)?.close();
+            });
+        }, 5000);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

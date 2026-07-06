@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои аренды{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="bi bi-journal-check"></i> Мои аренды
+        </h2>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="btn-group" role="group">
+                    <a href="?status=all" class="btn btn-outline-primary {% if status_filter == 'all' %}active{% endif %}">
+                        Все
+                    </a>
+                    <a href="?status=active" class="btn btn-outline-success {% if status_filter == 'active' %}active{% endif %}">
+                        Активные
+                    </a>
+                    <a href="?status=overdue" class="btn btn-outline-danger {% if status_filter == 'overdue' %}active{% endif %}">
+                        Просроченные
+                    </a>
+                    <a href="?status=returned" class="btn btn-outline-secondary {% if status_filter == 'returned' %}active{% endif %}">
+                        Возвращенные
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        {% if rentals %}
+            {% for rental in rentals %}
+            <div class="card mb-3 {% if not rental.is_returned and rental.end_date < current_date %}border-danger{% elif not rental.is_returned %}border-success{% endif %}">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="card-title">{{ rental.book.title }}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">{{ rental.book.author }}</h6>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <strong>Срок аренды:</strong> {{ rental.get_duration_display }}<br>
+                                    <strong>Дата начала:</strong> {{ rental.start_date|date:"d.m.Y" }}<br>
+                                    <strong>Дата окончания:</strong> {{ rental.end_date|date:"d.m.Y" }}
+                                </small>
+                            </p>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            {% if rental.is_returned %}
+                                <span class="badge bg-secondary fs-6">Возвращена</span>
+                            {% elif rental.end_date < current_date %}
+                                <span class="badge bg-danger fs-6">
+                                    Просрочена<br>
+                                    <small>на {{ rental.end_date|timesince }}</small>
+                                </span>
+                            {% else %}
+                                <span class="badge bg-success fs-6">
+                                    Активна<br>
+                                    <small>осталось {{ rental.end_date|timeuntil }}</small>
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <div class="btn-group">
+                                <a href="{% url 'book_detail' rental.book.id %}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> Книга
+                                </a>
+                                {% if not rental.is_returned %}
+                                    <a href="{% url 'return_book' rental.id %}" class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-check-circle"></i> Вернуть
+                                    </a>
+                                    {% if rental.end_date >= current_date %}
+                                    <a href="{% url 'extend_rental' rental.id %}" class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-calendar-plus"></i> Продлить
+                                    </a>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                    <h4 class="mt-3">У вас пока нет аренд</h4>
+                    <p class="text-muted">Арендуйте книги в нашем каталоге</p>
+                    <a href="{% url 'book_list' %}" class="btn btn-primary">
+                        <i class="bi bi-shop"></i> Перейти в каталог
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
