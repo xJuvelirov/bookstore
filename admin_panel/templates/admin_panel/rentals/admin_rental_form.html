@@ -1,0 +1,72 @@
+<!-- templates/admin_panel/rentals/admin_rental_form.html -->
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="table-card">
+            <form method="post">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Пожалуйста, исправьте ошибки ниже.
+                </div>
+                {% endif %}
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">{{ form.user.label }}</label>
+                        {{ form.user }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">{{ form.book.label }}</label>
+                        {{ form.book }}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">{{ form.duration.label }}</label>
+                        {{ form.duration }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">{{ form.start_date.label }}</label>
+                        {{ form.start_date }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">{{ form.end_date.label }}</label>
+                        {{ form.end_date }}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            {{ form.is_returned }}
+                            <label class="form-check-label">{{ form.is_returned.label }}</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            {{ form.reminder_sent }}
+                            <label class="form-check-label">{{ form.reminder_sent.label }}</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'admin_rentals_list' %}" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> {{ action|default:"Сохранить" }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

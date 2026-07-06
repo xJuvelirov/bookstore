@@ -1,0 +1,133 @@
+<!-- templates/admin_panel/rentals/admin_rentals_stats.html -->
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}Статистика аренд{% endblock %}
+{% block page_title %}Статистика аренд{% endblock %}
+
+{% block content %}
+<!-- Общая статистика -->
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <div class="number text-primary">{{ total_stats.total_rentals }}</div>
+            <div class="label">Всего аренд</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <div class="number text-success">{{ total_stats.active_rentals }}</div>
+            <div class="label">Активные</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <div class="number text-danger">{{ total_stats.overdue_rentals }}</div>
+            <div class="label">Просроченные</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <div class="number text-secondary">{{ total_stats.returned_rentals }}</div>
+            <div class="label">Возвращенные</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <div class="number text-info">{{ total_stats.reminders_sent }}</div>
+            <div class="label">Напоминаний</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Статистика по срокам -->
+    <div class="col-md-4 mb-4">
+        <div class="table-card">
+            <h5 class="mb-3">По срокам аренды</h5>
+            <table class="table">
+                <thead>
+                    <tr><th>Срок</th><th>Количество</th></tr>
+                </thead>
+                <tbody>
+                    {% for stat in duration_stats %}
+                    <tr>
+                        <td>
+                            {% if stat.duration == '2weeks' %}2 недели
+                            {% elif stat.duration == '1month' %}1 месяц
+                            {% elif stat.duration == '3months' %}3 месяца
+                            {% else %}{{ stat.duration }}{% endif %}
+                        </td>
+                        <td>{{ stat.count }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" class="text-muted">Нет данных</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Топ пользователей -->
+    <div class="col-md-4 mb-4">
+        <div class="table-card">
+            <h5 class="mb-3">Топ пользователей</h5>
+            <table class="table">
+                <thead>
+                    <tr><th>Пользователь</th><th>Аренд</th></tr>
+                </thead>
+                <tbody>
+                    {% for user in top_users %}
+                    <tr>
+                        <td>{{ user.user__username }}</td>
+                        <td>
+                            {{ user.rental_count }}
+                            {% if user.active_count > 0 %}
+                                <span class="badge bg-success">{{ user.active_count }} акт.</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" class="text-muted">Нет данных</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Топ книг -->
+    <div class="col-md-4 mb-4">
+        <div class="table-card">
+            <h5 class="mb-3">Топ книг</h5>
+            <table class="table">
+                <thead>
+                    <tr><th>Книга</th><th>Аренд</th></tr>
+                </thead>
+                <tbody>
+                    {% for book in top_books %}
+                    <tr>
+                        <td>
+                            {{ book.book__title }}<br>
+                            <small class="text-muted">{{ book.book__author }}</small>
+                        </td>
+                        <td>
+                            {{ book.rental_count }}
+                            {% if book.currently_rented > 0 %}
+                                <span class="badge bg-warning">{{ book.currently_rented }} аренд.</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" class="text-muted">Нет данных</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="text-center">
+    <a href="{% url 'admin_rentals_list' %}" class="btn btn-primary">
+        <i class="bi bi-arrow-left"></i> Назад к арендам
+    </a>
+</div>
+{% endblock %}

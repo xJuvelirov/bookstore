@@ -1,0 +1,125 @@
+<!-- templates/admin_panel/rentals/admin_rental_detail.html -->
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}Аренда #{{ rental.id }}{% endblock %}
+{% block page_title %}Детали аренды #{{ rental.id }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Основная информация -->
+        <div class="table-card mb-4">
+            <h5 class="mb-3">Информация об аренде</h5>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <p><strong>Статус:</strong> 
+                        <span class="badge bg-{{ status_class }}">{{ status_text }}</span>
+                    </p>
+                    <p><strong>Срок:</strong> {{ rental.get_duration_display }}</p>
+                    <p><strong>Дата начала:</strong> {{ rental.start_date|date:"d.m.Y H:i" }}</p>
+                    <p><strong>Дата окончания:</strong> {{ rental.end_date|date:"d.m.Y H:i" }}</p>
+                    <p><strong>Осталось:</strong> {{ days_text }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Напоминание:</strong> 
+                        {% if rental.reminder_sent %}
+                            <span class="badge bg-success">Отправлено</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Не отправлено</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Возвращена:</strong> 
+                        {% if rental.is_returned %}
+                            <span class="badge bg-success">Да</span>
+                        {% else %}
+                            <span class="badge bg-warning">Нет</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            
+            <div class="d-flex gap-2">
+                {% if not rental.is_returned %}
+                <a href="{% url 'admin_return_book' rental.id %}" class="btn btn-success">
+                    <i class="bi bi-check-circle"></i> Вернуть книгу
+                </a>
+                <a href="{% url 'admin_extend_rental' rental.id %}" class="btn btn-warning">
+                    <i class="bi bi-calendar-plus"></i> Продлить
+                </a>
+                {% endif %}
+                <a href="{% url 'admin_rental_edit' rental.id %}" class="btn btn-primary">
+                    <i class="bi bi-pencil"></i> Редактировать
+                </a>
+                <a href="{% url 'admin_rentals_list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад
+                </a>
+            </div>
+        </div>
+        
+        <!-- Информация о книге -->
+        <div class="table-card mb-4">
+            <h5 class="mb-3">Информация о книге</h5>
+            <p><strong>Название:</strong> {{ rental.book.title }}</p>
+            <p><strong>Автор:</strong> {{ rental.book.author }}</p>
+            <p><strong>Категория:</strong> {{ rental.book.category.name }}</p>
+            <p><strong>Год:</strong> {{ rental.book.year }}</p>
+            <p><strong>Текущий статус:</strong> {{ rental.book.get_status_display }}</p>
+            <a href="{% url 'book_detail' rental.book.id %}" class="btn btn-outline-info btn-sm" target="_blank">
+                <i class="bi bi-eye"></i> Посмотреть на сайте
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Информация о пользователе -->
+        <div class="table-card mb-4">
+            <h5 class="mb-3">Пользователь</h5>
+            <p><strong>Логин:</strong> {{ rental.user.username }}</p>
+            <p><strong>Email:</strong> {{ rental.user.email }}</p>
+            <p><strong>Имя:</strong> {{ rental.user.get_full_name|default:"Не указано" }}</p>
+            <p><strong>Дата регистрации:</strong> {{ rental.user.date_joined|date:"d.m.Y" }}</p>
+        </div>
+        
+        <!-- История аренд пользователя -->
+        <div class="table-card mb-4">
+            <h5 class="mb-3">Последние аренды пользователя</h5>
+            {% for ur in user_rentals %}
+            <div class="border-bottom pb-2 mb-2">
+                <small>
+                    <strong>{{ ur.book.title }}</strong><br>
+                    {{ ur.start_date|date:"d.m.Y" }} - 
+                    {% if ur.is_returned %}
+                        <span class="text-success">Возвращена</span>
+                    {% else %}
+                        <span class="text-warning">Активна</span>
+                    {% endif %}
+                </small>
+            </div>
+            {% empty %}
+            <p class="text-muted">Нет данных</p>
+            {% endfor %}
+        </div>
+        
+        <!-- История аренд книги -->
+        <div class="table-card">
+            <h5 class="mb-3">История аренд книги</h5>
+            {% for br in book_rentals %}
+            <div class="border-bottom pb-2 mb-2">
+                <small>
+                    <strong>{{ br.user.username }}</strong><br>
+                    {{ br.start_date|date:"d.m.Y" }} - 
+                    {% if br.is_returned %}
+                        <span class="text-success">Возвращена</span>
+                    {% else %}
+                        <span class="text-warning">Активна</span>
+                    {% endif %}
+                </small>
+            </div>
+            {% empty %}
+            <p class="text-muted">Нет данных</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

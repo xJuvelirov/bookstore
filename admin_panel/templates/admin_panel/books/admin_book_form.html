@@ -1,0 +1,97 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="table-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Пожалуйста, исправьте ошибки ниже.
+                </div>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">{{ form.title.label }}</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small">{{ form.title.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">{{ form.author.label }}</label>
+                        {{ form.author }}
+                        {% if form.author.errors %}
+                            <div class="text-danger small">{{ form.author.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">{{ form.category.label }}</label>
+                        {{ form.category }}
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">{{ form.year.label }}</label>
+                        {{ form.year }}
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">{{ form.status.label }}</label>
+                        {{ form.status }}
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">{{ form.price.label }}</label>
+                        {{ form.price }}
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">{{ form.rental_price_2weeks.label }}</label>
+                        {{ form.rental_price_2weeks }}
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">{{ form.rental_price_month.label }}</label>
+                        {{ form.rental_price_month }}
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">{{ form.rental_price_3months.label }}</label>
+                        {{ form.rental_price_3months }}
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">{{ form.description.label }}</label>
+                    {{ form.description }}
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">{{ form.cover_image.label }}</label>
+                    {{ form.cover_image }}
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'admin_book_list' %}" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> {{ action|default:"Сохранить" }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

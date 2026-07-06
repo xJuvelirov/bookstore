@@ -1,0 +1,45 @@
+<!-- templates/admin_panel/rentals/admin_extend_rental.html -->
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}Продление аренды{% endblock %}
+{% block page_title %}Продление аренды #{{ rental.id }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="table-card">
+            <h5 class="mb-4">Информация об аренде</h5>
+            
+            <div class="mb-4">
+                <p><strong>Книга:</strong> {{ rental.book.title }}</p>
+                <p><strong>Автор:</strong> {{ rental.book.author }}</p>
+                <p><strong>Пользователь:</strong> {{ rental.user.username }}</p>
+                <p><strong>Текущая дата окончания:</strong> {{ rental.end_date|date:"d.m.Y" }}</p>
+                <p><strong>Осталось дней:</strong> {{ rental.end_date|timeuntil }}</p>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Выберите срок продления</label>
+                    <select name="extension_days" class="form-select" required>
+                        <option value="">Выберите...</option>
+                        <option value="7">Неделя (7 дней)</option>
+                        <option value="14">2 недели</option>
+                        <option value="30">Месяц (30 дней)</option>
+                        <option value="60">2 месяца</option>
+                        <option value="90">3 месяца</option>
+                    </select>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'admin_rentals_list' %}" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-calendar-plus"></i> Продлить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Аренда книги{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <h3 class="mb-3">
+                    <i class="bi bi-journal-plus"></i> Аренда книги
+                </h3>
+                
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h4>{{ book.title }}</h4>
+                        <h6 class="text-muted">{{ book.author }}</h6>
+                        <p><span class="badge bg-primary">{{ book.category.name }}</span> <span class="badge bg-secondary">{{ book.year }}</span></p>
+                        <p class="text-muted">{{ book.description|truncatewords:30 }}</p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h5 class="mb-3">Выберите срок аренды</h5>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-2 h-100 cursor-pointer rental-option" data-duration="2weeks">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-calendar-week text-primary" style="font-size: 2rem;"></i>
+                                    <h5 class="mt-2">2 недели</h5>
+                                    <p class="display-6 text-primary mb-0">{{ book.rental_price_2weeks }} ₽</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-2 h-100 cursor-pointer rental-option" data-duration="1month">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-calendar-month text-success" style="font-size: 2rem;"></i>
+                                    <h5 class="mt-2">1 месяц</h5>
+                                    <p class="display-6 text-success mb-0">{{ book.rental_price_month }} ₽</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-2 h-100 cursor-pointer rental-option" data-duration="3months">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-calendar-range text-warning" style="font-size: 2rem;"></i>
+                                    <h5 class="mt-2">3 месяца</h5>
+                                    <p class="display-6 text-warning mb-0">{{ book.rental_price_3months }} ₽</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" name="duration" id="durationInput" value="">
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                            <label class="form-check-label" for="agreeTerms">
+                                Я согласен с условиями аренды
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex">
+                        <button type="submit" class="btn btn-success btn-lg" id="rentButton" disabled>
+                            <i class="bi bi-check-circle"></i> Арендовать
+                        </button>
+                        <a href="{% url 'book_detail' book.id %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left"></i> Назад
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.rental-option {
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.rental-option:hover {
+    border-color: var(--primary) !important;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+.rental-option.selected {
+    border-color: var(--primary) !important;
+    background: rgba(16, 185, 129, 0.05);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const options = document.querySelectorAll('.rental-option');
+    const durationInput = document.getElementById('durationInput');
+    const rentButton = document.getElementById('rentButton');
+    
+    options.forEach(option => {
+        option.addEventListener('click', function() {
+            options.forEach(o => o.classList.remove('selected'));
+            this.classList.add('selected');
+            durationInput.value = this.dataset.duration;
+            rentButton.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

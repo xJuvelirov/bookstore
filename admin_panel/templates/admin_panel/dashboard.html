@@ -1,0 +1,232 @@
+<!-- templates/admin_panel/dashboard.html -->
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}Дашборд{% endblock %}
+{% block page_title %}Дашборд SynergyStore{% endblock %}
+
+{% block content %}
+<!-- Статистика -->
+<div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="icon text-primary">
+                <i class="bi bi-book"></i>
+            </div>
+            <div class="number text-primary">{{ total_books }}</div>
+            <div class="label">Всего книг</div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="icon text-success">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="number text-success">{{ available_books }}</div>
+            <div class="label">Доступно</div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="icon text-warning">
+                <i class="bi bi-journal-check"></i>
+            </div>
+            <div class="number text-warning">{{ rented_books }}</div>
+            <div class="label">Арендовано</div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="icon text-info">
+                <i class="bi bi-cart-check"></i>
+            </div>
+            <div class="number text-info">{{ sold_books }}</div>
+            <div class="label">Продано</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="icon text-success">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div class="number text-success">{{ active_rentals }}</div>
+            <div class="label">Активные аренды</div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="icon text-danger">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="number text-danger">{{ overdue_rentals }}</div>
+            <div class="label">Просроченные</div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="icon text-primary">
+                <i class="bi bi-receipt"></i>
+            </div>
+            <div class="number text-primary">{{ total_rentals }}</div>
+            <div class="label">Всего аренд</div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="icon text-success">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+            <div class="number text-success">{{ total_revenue|floatformat:0 }} ₽</div>
+            <div class="label">Выручка от продаж</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Последние аренды -->
+    <div class="col-md-6 mb-4">
+        <div class="table-card">
+            <h5 class="mb-3">Последние аренды в SynergyStore</h5>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Пользователь</th>
+                            <th>Книга</th>
+                            <th>Дата</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rental in recent_rentals %}
+                        <tr>
+                            <td>{{ rental.user.username }}</td>
+                            <td>{{ rental.book.title }}</td>
+                            <td>{{ rental.start_date|date:"d.m.Y" }}</td>
+                            <td>
+                                {% if rental.is_returned %}
+                                    <span class="badge bg-secondary">Возвращена</span>
+                                {% elif rental.end_date < now %}
+                                    <span class="badge bg-danger">Просрочена</span>
+                                {% else %}
+                                    <span class="badge bg-success">Активна</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">Нет данных</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <a href="{% url 'admin_rentals_list' %}" class="btn btn-outline-primary btn-sm">
+                Все аренды →
+            </a>
+        </div>
+    </div>
+    
+    <!-- Просроченные аренды -->
+    <div class="col-md-6 mb-4">
+        <div class="table-card">
+            <h5 class="mb-3 text-danger">
+                <i class="bi bi-exclamation-triangle"></i> Просроченные аренды
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Пользователь</th>
+                            <th>Книга</th>
+                            <th>Просрочка</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rental in overdue_list %}
+                        <tr>
+                            <td>{{ rental.user.username }}</td>
+                            <td>{{ rental.book.title }}</td>
+                            <td>
+                                <span class="text-danger">
+                                    {{ rental.end_date|timesince }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'admin_rental_detail' rental.id %}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-success">
+                                <i class="bi bi-check-circle"></i> Нет просроченных аренд
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if overdue_list %}
+            <a href="{% url 'admin_rentals_list' %}?status=overdue" class="btn btn-outline-danger btn-sm">
+                Все просроченные →
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Популярные книги -->
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="table-card">
+            <h5 class="mb-3">Популярные книги в SynergyStore</h5>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Название</th>
+                            <th>Автор</th>
+                            <th>Категория</th>
+                            <th>Аренд</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in popular_books %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ book.title }}</td>
+                            <td>{{ book.author }}</td>
+                            <td>{{ book.category.name }}</td>
+                            <td>{{ book.rental_count }}</td>
+                            <td>
+                                <span class="badge bg-{{ book.status|yesno:'success,warning,danger' }}">
+                                    {{ book.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Нет данных</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

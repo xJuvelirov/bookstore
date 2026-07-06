@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-body">
+                <h1 class="card-title">{{ book.title }}</h1>
+                <h4 class="card-subtitle mb-3 text-muted">{{ book.author }}</h4>
+                
+                <div class="mb-3">
+                    <span class="badge bg-primary">{{ book.category.name }}</span>
+                    <span class="badge bg-secondary">Год: {{ book.year }}</span>
+                    <span class="badge bg-info">Статус: {{ book.get_status_display }}</span>
+                </div>
+                
+                <p class="card-text">{{ book.description }}</p>
+                
+                <h5>Цены:</h5>
+                <ul class="list-group mb-3">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Покупка
+                        <span class="badge bg-primary rounded-pill">{{ book.price }} ₽</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Аренда на 2 недели
+                        <span class="badge bg-success rounded-pill">{{ book.rental_price_2weeks }} ₽</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Аренда на месяц
+                        <span class="badge bg-success rounded-pill">{{ book.rental_price_month }} ₽</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Аренда на 3 месяца
+                        <span class="badge bg-success rounded-pill">{{ book.rental_price_3months }} ₽</span>
+                    </li>
+                </ul>
+                
+                {% if user.is_authenticated and book.status == 'available' %}
+                <div class="d-grid gap-2">
+                    <a href="{% url 'rent_book' book.id %}" class="btn btn-success btn-lg">Арендовать</a>
+                    <a href="{% url 'buy_book' book.id %}" class="btn btn-warning btn-lg">Купить</a>
+                </div>
+                {% elif not user.is_authenticated %}
+                <div class="alert alert-warning">
+                    <a href="{% url 'login' %}">Войдите</a> или 
+                    <a href="{% url 'register' %}">зарегистрируйтесь</a>, чтобы арендовать или купить книгу
+                </div>
+                {% endif %}
+                
+                <a href="{% url 'book_list' %}" class="btn btn-secondary mt-3">← Назад к каталогу</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
